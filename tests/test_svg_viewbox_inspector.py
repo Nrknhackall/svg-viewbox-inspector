@@ -13,7 +13,7 @@ class SvgTests(unittest.TestCase):
     def test_wrong_root(self):
         with self.assertRaises(ValueError): inspect('<root/>')
     def test_invalid_viewbox_dimensions(self):
-        for value in ("1 2 3", "0 0 0 4", "a b c d"):
+        for value in ("1 2 3", "0 0 0 4", "a b c d", "nan 0 1 1", "0 0 inf 1", "0 0 1 -inf"):
             with self.assertRaises(ValueError): inspect(f'<svg viewBox="{value}"/>')
 
 if __name__ == "__main__": unittest.main()

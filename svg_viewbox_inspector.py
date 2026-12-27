@@ -2,6 +2,7 @@
 from __future__ import annotations
 import argparse
 import json
+import math
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -16,6 +17,7 @@ def inspect(source: str) -> dict[str, object]:
         try: values = [float(part) for part in raw.replace(",", " ").split()]
         except ValueError as exc: raise ValueError("viewBox must contain four numbers") from exc
         if len(values) != 4: raise ValueError("viewBox must contain four numbers")
+        if not all(math.isfinite(value) for value in values): raise ValueError("viewBox numbers must be finite")
         if values[2] <= 0 or values[3] <= 0: raise ValueError("viewBox width and height must be positive")
         view_box = {"minX": values[0], "minY": values[1], "width": values[2], "height": values[3], "aspectRatio": values[2] / values[3]}
     return {"viewBox": view_box, "width": root.attrib.get("width"), "height": root.attrib.get("height"), "hasViewBox": view_box is not None}
