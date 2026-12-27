@@ -1,4 +1,5 @@
 import unittest
+import json
 from svg_viewbox_inspector import inspect
 
 class SvgTests(unittest.TestCase):
@@ -15,5 +16,11 @@ class SvgTests(unittest.TestCase):
     def test_invalid_viewbox_dimensions(self):
         for value in ("1 2 3", "0 0 0 4", "a b c d", "nan 0 1 1", "0 0 inf 1", "0 0 1 -inf"):
             with self.assertRaises(ValueError): inspect(f'<svg viewBox="{value}"/>')
+    def test_aspect_ratio_overflow_and_underflow_are_rejected(self):
+        for value in ("0 0 1e308 1e-308", "0 0 1e-308 1e308"):
+            with self.assertRaisesRegex(ValueError, "aspect ratio must be finite and positive"):
+                inspect(f'<svg viewBox="{value}"/>')
+    def test_valid_result_is_strict_json(self):
+        json.dumps(inspect('<svg viewBox="0 0 200 100"/>'), allow_nan=False)
 
 if __name__ == "__main__": unittest.main()

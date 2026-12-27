@@ -19,7 +19,10 @@ def inspect(source: str) -> dict[str, object]:
         if len(values) != 4: raise ValueError("viewBox must contain four numbers")
         if not all(math.isfinite(value) for value in values): raise ValueError("viewBox numbers must be finite")
         if values[2] <= 0 or values[3] <= 0: raise ValueError("viewBox width and height must be positive")
-        view_box = {"minX": values[0], "minY": values[1], "width": values[2], "height": values[3], "aspectRatio": values[2] / values[3]}
+        aspect_ratio = values[2] / values[3]
+        if not math.isfinite(aspect_ratio) or aspect_ratio <= 0:
+            raise ValueError("viewBox aspect ratio must be finite and positive")
+        view_box = {"minX": values[0], "minY": values[1], "width": values[2], "height": values[3], "aspectRatio": aspect_ratio}
     return {"viewBox": view_box, "width": root.attrib.get("width"), "height": root.attrib.get("height"), "hasViewBox": view_box is not None}
 
 def main(argv: list[str] | None = None) -> int:
